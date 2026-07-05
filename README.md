@@ -24,7 +24,7 @@ Proyek ini mengubah STB Armbian (Set-Top Box) menjadi server DNS yang memblokir 
 ### Cara 1: One-Liner (Paling Mudah)
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/EkoSaputpro14/tiktok-dns-blocker/main/install.sh | bash
+curl -sSL https://raw.githubusercontent.com/EkoSaputro14/tiktok-dns-blocker/main/install.sh | bash
 ```
 
 ### Cara 2: Manual
