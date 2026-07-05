@@ -11,7 +11,7 @@ Proyek ini mengubah STB Armbian (Set-Top Box) menjadi server DNS yang memblokir 
 - TikTok API & CDN (tiktokv.com, tiktokcdn.com, bytecdn.com, dll)
 - ByteDance infrastructure (bytedance.com, byteoversea.com, dll)
 - Musical.ly (musical.ly, muscdn.com)
-- Domain terkait lainnya (100+ domain)
+- Domain terkait lainnya (**219 domain** total)
 
 ## Persyaratan
 
@@ -44,13 +44,24 @@ Setelah instalasi, script akan menampilkan IP address STB Anda. Catat IP tersebu
 
 Setelah instalasi, arahkan DNS router ke IP STB:
 
+### ⚠️ PENTING: Jangan Set Secondary DNS!
+
+**Kesalahan paling umum:** setting secondary DNS ke `8.8.8.8` atau `1.1.1.1`.
+Kalau secondary DNS ada, perangkat bisa langsung lari ke DNS publik dan **membypass blokir!**
+
+**Yang benar:**
+- **Primary DNS** = IP STB (contoh: `192.168.1.100`)
+- **Secondary DNS** = Kosong ATUHULAH IP STB yang sama
+- Jika router wajib isi 2 DNS, isi keduanya dengan IP STB
+
 ### Cara A: Ubah DNS di Router (Semua Perangkat Terblokir)
 
 1. Buka halaman admin router (biasanya `192.168.1.1` atau `192.168.0.1`)
 2. Cari pengaturan **DHCP** atau **Network Settings**
 3. Ubah **Primary DNS** ke IP STB (contoh: `192.168.1.100`)
-4. Set **Secondary DNS** ke `1.1.1.1` atau `8.8.8.8`
+4. **Secondary DNS** = Kosong atau isi dengan IP STB yang sama
 5. Simpan dan restart router
+6. **Restart WiFi di semua perangkat** (matikan nyalakan WiFi)
 
 ### Cara B: Ubah DNS di Perangkat Tertentu
 
@@ -129,7 +140,8 @@ Edit file blocklist:
 sudo nano /etc/dnsmasq.d/tiktok-blocklist.conf
 
 # Tambah baris baru dengan format:
-# address=/domainbaru.com/0.0.0.0
+# address=/domainbaru.com/#
+# local=/domainbaru.com/
 
 # Restart dnsmasq
 sudo systemctl restart dnsmasq
@@ -151,12 +163,40 @@ sudo bash /opt/tiktok-dns-blocker/uninstall.sh
 ## Troubleshooting
 
 ### TikTok masih bisa diakses?
-1. Flush DNS cache di perangkat:
+
+**Cek satu-satu:**
+
+1. **Flush DNS cache di perangkat:**
    - Windows: `ipconfig /flushdns`
    - Mac: `sudo dscacheutil -flushcache`
-   - Android/iPhone: matikan nyalakan WiFi
-2. Pastikan DNS perangkat benar-benar mengarah ke IP STB
-3. Cek apakah perangkat menggunakan DNS over HTTPS (DoH) - matikan DoH di browser
+   - Android/iPhone: matikan nyalakan WiFi (atau airplane mode on/off)
+
+2. **Pastikan DNS perangkat benar-benar mengarah ke IP STB:**
+   ```bash
+   # Di Windows/Mac/Linux, cek DNS yang dipakai:
+   nslookup tiktok.com
+   # Server harus menunjukkan IP STB, bukan 8.8.8.8
+   ```
+
+3. **⚠️ Matikan DNS over HTTPS (DoH) di browser:**
+   - **Chrome:** Settings → Privacy → Security → Use secure DNS → **OFF**
+   - **Firefox:** Settings → Privacy → DNS over HTTPS → **OFF**
+   - **Edge:** Settings → Privacy → Use secure DNS → **OFF**
+   - DoH **membypass DNS lokal** — ini penyebab paling umum!
+
+4. **⚠️ Matikan Private DNS di Android:**
+   - Settings → Network → Private DNS → **Off**
+   - Private DNS (DoT) juga membypass DNS lokal
+
+5. **⚠️ Cek secondary DNS di router:**
+   - Pastikan tidak ada secondary DNS selain IP STB
+   - Kalau router wajib isi 2, isi keduanya IP STB
+
+6. **VPN aktif?** VPN membypass DNS blocker. Matikan VPN dulu.
+
+7. **TikTok app pakai IP langsung?** Beberapa app cache IP.
+   - Clear cache app TikTok
+   - Uninstall + reinstall TikTok
 
 ### dnsmasq tidak jalan?
 ```bash
