@@ -22,7 +22,7 @@ if [ -t 1 ]; then
     HIJAU='\033[0;32m'
     KUNING='\033[1;33m'
     MERAH='\033[0;31m'
-    RESET='\033[033[0m'
+    RESET='\033[0m'
 else
     HIJAU=''
     KUNING=''
